@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "name": "Classic Margherita Pizza",
+    "description": "Authentic Italian pizza with fresh tomato sauce, mozzarella cheese, and basil leaves.",
+    "price": 12.99,
+    "category": "Main Course",
+    "image": "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?q=80&w=2070&auto=format&fit=crop",
+    "tags": ["Vegetarian", "Classic"]
+  },
+  {
+    "id": 2,
+    "name": "Grilled Chicken Burger",
+    "description": "Juicy grilled chicken breast with lettuce, tomato, and our special house sauce.",
+    "price": 9.50,
+    "category": "Main Course",
+    "image": "https://images.unsplash.com/photo-1567620905732-2d1ec7bb7445?q=80&w=1980&auto=format&fit=crop",
+    "tags": ["Popular", "High Protein"]
+  },
+  {
+    "id": 3,
+    "name": "Creamy Pasta Carbonara",
+    "description": "Traditional pasta with creamy egg sauce, crispy pancetta, and black pepper.",
+    "price": 14.00,
+    "category": "Main Course",
+    "image": "https://images.unsplash.com/photo-1612874742237-6526221588e3?q=80&w=2071&auto=format&fit=crop",
+    "tags": ["Italian", "Creamy"]
+  },
+  {
+    "id": 4,
+    "name": "Crispy Caesar Salad",
+    "description": "Fresh romaine lettuce, croutons, parmesan cheese, and Caesar dressing.",
+    "price": 8.00,
+    "category": "Appetizers",
+    "image": "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?q=80&w=2070&auto=format&fit=crop",
+    "tags": ["Fresh", "Light"]
+  },
+  {
+    "id": 5,
+    "name": "Truffle Fries",
+    "description": "Golden fries tossed in truffle oil and garnished with parmesan and parsley.",
+    "price": 6.50,
+    "category": "Appetizers",
+    "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1974&auto=format&fit=crop",
+    "tags": ["New", "Premium"]
+  },
+  {
+    "id": 6,
+    "name": "Berry Blast Smoothie",
+    "description": "A refreshing blend of mixed berries, yogurt, and a touch of honey.",
+    "price": 5.99,
+    "category": "Drinks",
+    "image": "https://images.unsplash.com/photo-1553530666-ba11a7da3888?q=80&w=1964&auto=format&fit=crop",
+    "tags": ["Healthy", "Cold"]
+  }
+]
