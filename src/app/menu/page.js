@@ -5,10 +5,7 @@ import Image from "next/image";
 import menuData from "@/data/menu.json";
 import { useCart } from "@/context/CartContext";
 
-const categories = [...new Set(menuData.map((item) => item.category))];
-const allTags = [...new Set(menuData.flatMap((item) => item.tags))];
 
-const categories = ["All", ...new Set(menuData.map((item) => item.category))];
 const allTags = [...new Set(menuData.flatMap((item) => item.tags))];
 
 // Group tags for smarter filtering
@@ -18,10 +15,13 @@ const statusTags = ["Popular", "New"];
 
 export default function MenuPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
+
   const [selectedTags, setSelectedTags] = useState([]);
-  const [priceRange, setPriceRange] = useState(25); // Max price in our data is around 14
+  const [priceRange, setPriceRange] = useState(25);
+  const [sortBy, setSortBy] = useState("default"); // default, price-low, price-high
   const { addToCart } = useCart();
+
+
 
   const toggleTag = (tag) => {
     setSelectedTags(prev => 
@@ -33,19 +33,25 @@ export default function MenuPage() {
     setSelectedTags([]);
     setSearchQuery("");
     setPriceRange(25);
-    setActiveCategory("All");
   };
 
-  const filteredMenu = useMemo(() => {
-    return menuData.filter((item) => {
-      const categoryMatch = activeCategory === "All" || item.category === activeCategory;
+  const filteredAndSortedMenu = useMemo(() => {
+    let result = menuData.filter((item) => {
       const tagsMatch = selectedTags.length === 0 || selectedTags.some(tag => item.tags.includes(tag));
       const priceMatch = item.price <= priceRange;
       const searchMatch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           item.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return categoryMatch && tagsMatch && priceMatch && searchMatch;
+      return tagsMatch && priceMatch && searchMatch;
     });
-  }, [activeCategory, selectedTags, searchQuery, priceRange]);
+
+    if (sortBy === "price-low") {
+      result.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-high") {
+      result.sort((a, b) => b.price - a.price);
+    }
+
+    return result;
+  }, [selectedTags, searchQuery, priceRange, sortBy]);
 
   return (
     <div className="pb-20 bg-zinc-50/50 min-h-screen">
@@ -73,30 +79,72 @@ export default function MenuPage() {
       <div className="container-custom -mt-10 relative z-20">
         <div className="flex flex-col lg:flex-row gap-8">
           
-          {/* Enhanced Professional Sidebar */}
+          {/* Simplified Professional Sidebar */}
           <aside className="lg:w-72 flex-shrink-0">
-            <div className="bg-white rounded-3xl p-8 border border-zinc-100 shadow-2xl shadow-zinc-200/40 sticky top-28 flex flex-col gap-10">
+            <div className="bg-white rounded-3xl p-8 border border-zinc-100 shadow-xl shadow-zinc-200/30 sticky top-28 flex flex-col gap-10">
               
               {/* Search Section */}
-              <div className="flex flex-col gap-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Search Dish</h3>
+              <div className="flex flex-col gap-3">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  Search
+                </h3>
                 <div className="relative">
                   <input 
                       type="text" 
-                      placeholder="Quick search..."
+                      placeholder="What are you craving?"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-zinc-300"
                   />
-                  <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-300" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 </div>
               </div>
 
-              {/* Price Filter Section */}
-              <div className="flex flex-col gap-5">
+              {/* Sort By Section */}
+              <div className="flex flex-col gap-3">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+                  Sort By
+                </h3>
+                <select 
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-100 rounded-xl text-xs font-bold text-zinc-600 outline-none appearance-none cursor-pointer hover:bg-zinc-100 transition-colors"
+                >
+                  <option value="default">Default (Featured)</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
+              </div>
+
+              {/* Quick Picks / Mood Section */}
+              <div className="flex flex-col gap-4">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-900 flex items-center gap-2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m11 17 2 2 4-4"/><path d="M11 9H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V10c0-1.1-.9-2-2-2h-5"/><path d="M1 1h22"/><path d="M21 21v-9"/><path d="M3 21v-9"/></svg>
+                  Quick Picks
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {["Popular", "New", "Vegetarian", "Healthy", "Premium"].map((tag) => (
+                    <button
+                      key={tag}
+                      onClick={() => toggleTag(tag)}
+                      className={`px-4 py-2 rounded-full text-[10px] font-bold transition-all border ${
+                        selectedTags.includes(tag)
+                          ? "bg-primary border-primary text-white shadow-md shadow-primary/20"
+                          : "bg-white border-zinc-100 text-zinc-500 hover:border-zinc-300"
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Price Filter */}
+              <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
-                    <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Price Range</h3>
-                    <span className="text-xs font-bold text-primary font-outfit">Under ${priceRange}</span>
+                    <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-900">Budget Limit</h3>
+                    <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-1 rounded-md">${priceRange}</span>
                 </div>
                 <input 
                     type="range" 
@@ -107,59 +155,22 @@ export default function MenuPage() {
                     onChange={(e) => setPriceRange(parseInt(e.target.value))}
                     className="w-full h-1.5 bg-zinc-100 rounded-lg appearance-none cursor-pointer accent-primary"
                 />
-                <div className="flex justify-between text-[10px] font-bold text-zinc-300">
+                <div className="flex justify-between text-[8px] font-bold text-zinc-300 uppercase tracking-widest">
                     <span>$5</span>
                     <span>$25</span>
                 </div>
               </div>
 
-              {/* Dietary Selection */}
-              <div className="flex flex-col gap-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Dietary Needs</h3>
-                <div className="flex flex-wrap gap-2">
-                  {dietaryTags.map((tag) => (
-                    <button
-                      key={tag}
-                      onClick={() => toggleTag(tag)}
-                      className={`px-3 py-2 rounded-lg text-[10px] font-bold transition-all border ${
-                        selectedTags.includes(tag)
-                          ? "border-primary bg-primary text-white"
-                          : "border-zinc-100 text-zinc-500 hover:border-primary active:scale-95 bg-white shadow-sm"
-                      }`}
-                    >
-                        {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Style Selection */}
-              <div className="flex flex-col gap-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Taste & Style</h3>
-                <div className="flex flex-wrap gap-2">
-                  {styleTags.map((tag) => (
-                    <button
-                      key={tag}
-                      onClick={() => toggleTag(tag)}
-                      className={`px-3 py-2 rounded-lg text-[10px] font-bold transition-all border ${
-                        selectedTags.includes(tag)
-                          ? "border-zinc-900 bg-zinc-900 text-white"
-                          : "border-zinc-100 text-zinc-500 hover:border-zinc-900 active:scale-95 bg-white shadow-sm"
-                      }`}
-                    >
-                        {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Reset Action */}
-              {(selectedTags.length > 0 || searchQuery !== "" || activeCategory !== "All" || priceRange !== 25) && (
+              {/* Reset */}
+              {(selectedTags.length > 0 || searchQuery !== "" || priceRange !== 25 || sortBy !== "default") && (
                 <button 
-                  onClick={clearFilters}
-                  className="w-full mt-4 py-3 bg-zinc-50 border border-zinc-100 text-zinc-500 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-zinc-100 transition-colors flex items-center justify-center gap-2"
+                  onClick={() => {
+                    clearFilters();
+                    setSortBy("default");
+                  }}
+                  className="w-full py-3 text-primary text-[10px] font-bold uppercase tracking-widest hover:underline transition-all"
                 >
-                  Clear Filters
+                  Reset preferences
                 </button>
               )}
             </div>
@@ -167,46 +178,19 @@ export default function MenuPage() {
 
           {/* Main Grid Area */}
           <main className="flex-grow">
-            {/* Top Navigation Categories */}
-            <div className="bg-white rounded-3xl p-3 border border-zinc-100 shadow-xl shadow-zinc-200/20 mb-10 overflow-x-auto no-scrollbar">
-                <div className="flex items-center gap-2">
-                    {categories.map((category) => (
-                        <button
-                            key={category}
-                            onClick={() => setActiveCategory(category)}
-                            className={`whitespace-nowrap px-8 py-3 rounded-2xl text-xs font-bold transition-all ${
-                                activeCategory === category
-                                ? "bg-primary text-white shadow-lg shadow-primary/20"
-                                : "text-zinc-400 hover:text-zinc-600 hover:bg-zinc-50"
-                            }`}
-                        >
-                            {category}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
             {/* Results Legend */}
              <div className="flex items-center justify-between mb-8 px-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
-                    Displaying <span className="text-zinc-900">{filteredMenu.length}</span> curated results
+                    Displaying <span className="text-zinc-900">{filteredAndSortedMenu.length}</span> curated results
                 </p>
-                <div className="flex gap-4">
-                    {statusTags.map(tag => (
-                        <button 
-                            key={tag}
-                            onClick={() => toggleTag(tag)}
-                            className={`text-[10px] font-bold flex items-center gap-2 transition-colors ${selectedTags.includes(tag) ? 'text-primary' : 'text-zinc-400 hover:text-zinc-600'}`}
-                        >
-                            <div className={`h-1.5 w-1.5 rounded-full ${selectedTags.includes(tag) ? 'bg-primary' : 'bg-current opacity-20'}`} />
-                            {tag}
-                        </button>
-                    ))}
+                <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-zinc-100 rounded-full text-[9px] font-bold text-zinc-500">
+                    <div className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
+                    Live Menu
                 </div>
              </div>
 
             {/* Grid Content */}
-            {filteredMenu.length === 0 ? (
+            {filteredAndSortedMenu.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-40 bg-white rounded-3xl border border-dashed border-zinc-200">
                     <div className="h-16 w-16 rounded-full bg-zinc-50 flex items-center justify-center text-zinc-200 mb-6">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -216,7 +200,7 @@ export default function MenuPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-                {filteredMenu.map((item) => (
+                {filteredAndSortedMenu.map((item) => (
                     <div 
                         key={item.id} 
                         className="group relative flex flex-col overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:shadow-2xl hover:shadow-zinc-200 border border-zinc-100"
@@ -250,10 +234,7 @@ export default function MenuPage() {
                                 {item.description}
                             </p>
                             
-                            <div className="flex items-center justify-between pt-2 border-t border-zinc-50 mt-auto">
-                                <span className="text-[8px] font-extrabold uppercase tracking-widest text-zinc-300">
-                                    {item.category.split(' ')[0]}
-                                </span>
+                            <div className="flex items-center justify-end pt-2 border-t border-zinc-50 mt-auto">
                                 <button 
                                     onClick={() => addToCart(item)}
                                     className="text-[8px] font-bold text-zinc-400 hover:text-primary transition-colors uppercase tracking-widest"
